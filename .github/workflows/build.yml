@@ -1,0 +1,50 @@
+name: Build KimTool Release APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.6'
+
+      - name: Build Release APK
+        run: gradle assembleRelease
+
+      - name: Copy APK
+        run: cp app/build/outputs/apk/release/app-release.apk KimTool-v2.5.0.apk
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KimTool-v2.5.0-apk
+          path: KimTool-v2.5.0.apk
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.5.0
+          name: KimTool v2.5.0
+          body: |
+            KimTool v2.5.0 - Sapu Jagat, Modular Cleaner, App Vault, Spoofer, Auto Visit, dan Interactive Widget Terminal.
+          files: KimTool-v2.5.0.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
