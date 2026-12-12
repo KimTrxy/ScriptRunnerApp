@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KimTool</string>
+    <string name="widget_vault_desc">Panel Backup &amp; Restore Snapshot KimTool langsung dari layar utama</string>
+    <string name="widget_qbackup_desc">Shortcut 1x1 Backup Snapshot cepat</string>
+    <string name="widget_qrestore_desc">Shortcut 1x1 Restore Profil Vault cepat</string>
+    <string name="widget_script_desc">Jalankan skrip shell KimTool di terminal interaktif</string>
+</resources>

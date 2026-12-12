@@ -1,0 +1,56 @@
+name: Build KimTool Release APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.6'
+
+      - name: Build Release APK (with retry on 429)
+        run: |
+          for i in 1 2 3; do
+            gradle assembleRelease --refresh-dependencies && break
+            echo "Percobaan $i gagal (kemungkinan rate limit 429), tunggu 20 detik..."
+            sleep 20
+          done
+
+      - name: Copy APK
+        run: cp app/build/outputs/apk/release/app-release.apk KimTool-v2.6.0.apk
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KimTool-v2.6.0-apk
+          path: KimTool-v2.6.0.apk
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.6.0
+          name: KimTool v2.6.0
+          overwrite_files: true
+          body: |
+            KimTool v2.6.0 - Fixed Internal Data Backup, Home Screen Backup & Restore Vault Widget, Sapu Jagat v8.5, Modular Cleaner, Spoofer, Auto Visit, dan Interactive Widget Terminal.
+          files: KimTool-v2.6.0.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
