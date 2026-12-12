@@ -1,0 +1,4 @@
+-keep class com.topjohnwu.superuser.** { *; }
+-keepclassmembers class com.topjohnwu.superuser.** { *; }
+-dontwarn com.topjohnwu.superuser.**
+-keep class com.example.scriptrunner.** { *; }
