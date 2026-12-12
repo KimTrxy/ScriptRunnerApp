@@ -1,0 +1,71 @@
+name: Build KimTool Release APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.6'
+
+      - name: Build Release APK
+        run: |
+          BUILD_OK=0
+          for i in 1 2 3; do
+            if gradle assembleRelease --no-daemon --stacktrace; then
+              BUILD_OK=1
+              break
+            fi
+            echo "Percobaan build ke-$i gagal, mencoba ulang dalam 15 detik..."
+            sleep 15
+          done
+          if [ "$BUILD_OK" != "1" ]; then
+            echo "Build gagal setelah 3 percobaan!"
+            exit 1
+          fi
+
+      - name: Copy APK
+        run: |
+          APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            echo "File APK tidak ditemukan di app/build/outputs/apk/release!"
+            ls -laR app/build/outputs/ || true
+            exit 1
+          fi
+          cp "$APK_PATH" KimTool-v2.7.0.apk
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KimTool-v2.7.0-apk
+          path: KimTool-v2.7.0.apk
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.7.0
+          name: KimTool v2.7.0
+          overwrite_files: true
+          body: |
+            KimTool v2.7.0 - Direct Widget Target Switcher, Expanded Multi-Brand Spoofer (34 Devices), Explained Cleaner, Online Search + File Picker TXT Auto Visit (External Browser), Lightweight R8 UI, & Dedicated Full Terminal Tab.
+          files: KimTool-v2.7.0.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
